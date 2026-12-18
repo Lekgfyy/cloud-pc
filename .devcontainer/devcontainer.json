@@ -1,0 +1,13 @@
+{
+  "name": "Cloud PC (XFCE + noVNC)",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "forwardPorts": [6080],
+  "portsAttributes": {
+    "6080": {
+      "label": "Cloud PC Desktop",
+      "onAutoForward": "openPreview"
+    }
+  },
+  "postCreateCommand": "sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends xfce4 xfce4-terminal dbus-x11 xfonts-base fonts-noto-cjk tigervnc-standalone-server tigervnc-tools novnc websockify && mkdir -p ~/.vnc && printf '#!/bin/sh\\nunset SESSION_MANAGER\\nunset DBUS_SESSION_BUS_ADDRESS\\nexec startxfce4\\n' > ~/.vnc/xstartup && chmod +x ~/.vnc/xstartup && printf 'cloudpc\\n' | vncpasswd -f > ~/.vnc/passwd && chmod 600 ~/.vnc/passwd",
+  "postStartCommand": "rm -f /tmp/.X1-lock /tmp/.X11-unix/X1 2>/dev/null; pgrep -f 'Xtigervnc :1' >/dev/null || vncserver :1 -geometry 1440x900 -depth 24 -localhost yes -alwaysshared; pgrep -f 'websockify.*6080' >/dev/null || setsid nohup websockify --web=/usr/share/novnc 6080 localhost:5901 >/tmp/novnc.log 2>&1 < /dev/null &"
+}
